@@ -42,15 +42,46 @@ rho = Density of the filament.<br/>
 g = Gravity.<br/>
 z_t = Height of the top of the melting zone.<br/>
 v_b = Speed, the filament leaves the nozzle.<br/>
-p_b = Pressure at the bottom.<br/>
+p_b = Pressure at the bottom = air pressure.<br/>
 z_b = Height of the bottom.<br/>
 zeta = Friction constant.<br/>
 
-The term g*(z_t-z_b) can be omitted for most considerations. I call it the ooze term, because it numbers the gravity on the melted filament, which causes oozing. The simplified version can be reordered, so that we get
+The term g * (z_t - z_b) can be omitted for most considerations. I call it the ooze term, because it numbers the gravity on the melted filament, which causes oozing. The simplified version can be reordered, so that we get
 
-v_b = sqrt(v_t^2*(1-zeta)+2*(p_t-p_b)/rho)
+v_b = sqrt(v_t^2 * (1-zeta) + 2 * (p_t-p_b)/rho)
+
+Furthermore, we can remove p_b and the ait pressure part of p_t:
+
+v_b = sqrt(v_t^2 * (1 - zeta) + 2 * p / rho)
+
+We see, that the output speed depends on the input speed and on the pressure. As we will see later, the pressure term is the real problem. If we change speed, we need to adjust the pressure, too. 
 
 ## Ooze
+
+There are two reasons for the ooze. If we do not print, but the hot end is on, the filament will melt and slowly flow outside. The other reason is pressure, caused by the filament driver. During the print move, a certain pressure was needed. If we just stop the extruder, the pressure is still there and will force the plastic outside.
+
+### Oozing during warm up
+
+* Always start with your print head over the dump area.
+* Just before the target temperature is reached, remove all plastic hanging from the nozzle.
+* Let the axes home for a clean start.
+* Print a dummy line, long and fat enough to refill the hot end. 
+
+A sample code:
+
+`M109 S170`<br/>
+`G90`<br/>
+`G28 X0 Y0 Z0`<br/>
+`G92 E0`<br/>
+`G1 Z0.38 F80`<br/>
+`G1 X100.0 E11 F600`<br/>
+`G92 E0`
+
+### Oozing during print
+
+The standard method, is to tell your G-Code generator to reatract the filament a few (2-3) millimeter for traveling moves and to push it back just before the next print move. If you have a filament driver with backslash, don't forget to tell that, too.
+
+A second method is to use the advance method (Matthew Roberts, see) described later in "Extruder pressure control".
 
 ## Start speed
 
@@ -60,4 +91,4 @@ v_b = sqrt(v_t^2*(1-zeta)+2*(p_t-p_b)/rho)
 
 ## Trajectory smoothing
 
-## Nozzle pressure control
+## Extruder pressure control
