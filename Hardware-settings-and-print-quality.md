@@ -17,7 +17,7 @@ In contrast to our wish list, the real world physics set some limits. Some wishe
 
 The basic concept is very simple. We take some plastic filament, warm it up until it melts and press it to the position, where we want our object. The problem is timing and positioning. When do I need how much pressure and speed, to get the wanted result.
 
-#### The extruder
+### The extruder
 
 The extruder has two parts. The filament driver and the hot end. The driver pushes the filament into the hot end, which creates a pressure
 
@@ -81,14 +81,22 @@ A sample code:
 
 The standard method, is to tell your G-Code generator to reatract the filament a few (2-3) millimeter for traveling moves and to push it back just before the next print move. If you have a filament driver with backslash, don't forget to tell that, too.
 
-A second method is to use the advance method (Matthew Roberts, see) described later in "Extruder pressure control".
+A second method is to use the advance method (Matthew Roberts, see) described later in "Extruder pressure control". This method will update the extruder steps to create the needed pressure.
+
+## Trajectory smoothing
+
+Before I start on speed and acceleration, you should understand, how the firmware manages moves. Your print head and extruder are driven by stepper motors. They are ideal for positioning, because you can tell them to rotate a fixed amount. The most common used steppers need 200 full steps for a complete rotation. By controlic the magnetic field, the drivers are able to do 1/2 to 1/16th step resolution. This rotary precision combined with the gear give a fixed length, the head can be moved. Normal resolutions are 1/40 mm or 1/80 mm. Every position is always a multiple of this length. If the printer performs a move from point x0,y0,z0,e0 to x1,y1,z1,e1 it uses the Bresenham algorithm, depicted below.
+
+![Bresenham algorithm](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/bresenham.png)
 
 ## Start speed
+
+![Jerk](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/jerk.png)
 
 ## Acceleration
 
 ## Path planning
 
-## Trajectory smoothing
+![Path planning](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/path_planning.png)
 
 ## Extruder pressure control
