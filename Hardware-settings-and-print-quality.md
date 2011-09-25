@@ -143,7 +143,9 @@ r<sub>pulley</sub> = 8*5mm/(2*3.1415) = 6.37 mm<br/>
 F = 250 Nmm / 6.37 mm = 39.2 N<br/>
 a = 39.2 N/2 kg = 19.6 m/s² = 19600 mm/s²
 
-The distance needed to accelerate to a given speed is s = v^2 / (2*a). The following table shows some values:
+Thats pretty high. Unfortunately, this value must be reduced. If we spend all our force on acceleration, there is no reserve for the jerks we have.
+
+The distance needed to accelerate to a given speed is d = v^2 / (2*a). The following table shows some values:
 
 <table>
 <tr><th>a [mm/s]</th><th>d for v=100mm/s</th><th>d for v=200mm/s</th></tr>
@@ -157,6 +159,25 @@ The distance needed to accelerate to a given speed is s = v^2 / (2*a). The follo
 </table>
 
 ### Print quality
+
+You may ask, why acceleration affects the print quality. The problem is our fileament. If the head speeds up, the bresenham algorithm will also speed up the filement driver. If you look at the bernoulli equations in the extruder section, you will see the nonlinear dependence on pressure. What happens is the following:
+
+* During acceleration, some of the steps meant to push filament outside the nozzle are used to increase the pressure. From the beginning to the end of the acceleration area, we get less filament as wanted, resulting in thinner walls.
+* During the next section with constant speed, the pressure stabalizes and the througput approches the correct amount, if the length is long enough.
+* During the deceleration, we have the reverse process. We need less pressure, so more filament is pushed through the nozzle. Especially at the end of the deceleration zone you will see larger blobs of plastic.
+
+To test the effects, I developed a special test. The following picture shows the path:
+
+![Acceleration test](https://github.com/repetier/Repetier-Host/raw/master/screenshots/advance_testcase.png)
+
+Normal slicing software will never create this path. To help you, I wrote a test case generator in my [Host software](https://github.com/repetier/Repetier-Host/wiki). A description, how to use the generator can be found [here](https://github.com/repetier/Repetier-Host/wiki/Test-generator).
+
+The number of steps needed for pressure are proportional to v². That known, what are our possebilities to increase print quality.
+
+* Increase inital speed.
+* Use pressure control for the extruder (see further down).
+* Reduce acceleration, leaving more time to accomodate to the new speed and distibute the error over a larger zone.
+* Reduce final speed. If we go from 10 to 80mm/s we need to increase the pressure with factor 64. Going from 20 to 60 mm just increases the pressure by a factor of 9.
 
 ## Path planning
 
