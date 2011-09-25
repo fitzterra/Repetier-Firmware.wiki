@@ -143,6 +143,19 @@ r<sub>pulley</sub> = 8*5mm/(2*3.1415) = 6.37 mm<br/>
 F = 250 Nmm / 6.37 mm = 39.2 N<br/>
 a = 39.2 N/2 kg = 19.6 m/s² = 19600 mm/s²
 
+The distance needed to accelerate to a given speed is s = v^2 / (2*a). The following table shows some values:
+
+<table>
+<tr><th>a [mm/s]</th><th>d for v=100mm/s</th><th>d for v=200mm/s</th></tr>
+<tr><td>1000</td><td>5.00 mm</td><td>20.00 mm</td></tr>
+<tr><td>2000</td><td>2.50 mm</td><td>10.00 mm</td></tr>
+<tr><td>3000</td><td>1.67 mm</td><td>6.67 mm</td></tr>
+<tr><td>4000</td><td>1.25 mm</td><td>5.00 mm</td></tr>
+<tr><td>5000</td><td>1.00 mm</td><td>4.00 mm</td></tr>
+<tr><td>7500</td><td>0.67 mm</td><td>2.67 mm</td></tr>
+<tr><td>10000</td><td>0.50 mm</td><td>2.00 mm</td></tr>
+</table>
+
 ### Print quality
 
 ## Path planning
