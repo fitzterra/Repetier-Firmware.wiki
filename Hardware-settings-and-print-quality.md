@@ -143,7 +143,7 @@ r<sub>pulley</sub> = 8*5mm/(2*3.1415) = 6.37 mm<br/>
 F = 250 Nmm / 6.37 mm = 39.2 N<br/>
 a = 39.2 N/2 kg = 19.6 m/s² = 19600 mm/s²
 
-Thats pretty high. Unfortunately, this value must be reduced. If we spend all our force on acceleration, there is no reserve for the jerks we have.
+Thats pretty high. Unfortunately, this value must be reduced. If we spend all our force on acceleration, there is no reserve for the jerks we have. High acceleration may also increase the risk of the timing belt slipping over ther pulley tooth. You can see this, if your print moves a multiple of 5mm at some time.
 
 The distance needed to accelerate to a given speed is d = v^2 / (2*a). The following table shows some values:
 
@@ -230,7 +230,7 @@ v<sub>b</sub> = v<sub>t</sub>*a<sub>t</sub>/a<sub>b</sub>
 
 with a<sub>t</sub> = filament cross section and a<sub>b</sub> nozzle cross section. This gives the final formula
 
-advance = v<sub>t</sub>² * (a_t^2/(2*a_b^2) -1 + zeta) * (L<sub>ext</sub> * extruderStepsPerMM * rho) /(2*E) = k * v<sub>t</sub>²
+advance = v<sub>t</sub>² * (a<sub>t</sub>^2/(2*a<sub>b</sub>^2) -1 + zeta) * (L<sub>ext</sub> * extruderStepsPerMM * rho) /(2*E) = k * v<sub>t</sub>²
 
 The factor k is exactly the value you set in your extruder definition with
 
@@ -240,4 +240,8 @@ It is disabled by default. Every extruder needs other values, because it is infl
 
 Note: Other firmwares may have another definition for k, because they pushed some values outside. I liked this, because it gave me reasonable large k value. For a 3mm filament and a 0.5mm nozzle, k is between 40-70. 
 
-To calibrate your k-value use the test case described in the acceleration section. Make L1 = 20mm and L2=60mm. Set the low speed to jerk/2 and the fast speed to your target printing speed like 60 mm/s or 80 mm/s. 
+To calibrate your k-value use the test case described in the acceleration section. Make L1 = 20mm and L2=60mm. Set the low speed to jerk/2 and the fast speed to your target printing speed like 60 mm/s or 80 mm/s. Start with a low k-value like 10 for the first print. Before your print, send a manual M230 command. This will show the maximum advance step used until now and reset this to 0. After the test print, call it again. Now, you know how much advance steps are needed for your final feedrate. If you think, you need to double the number, just double your k factor.
+
+Hint: If you have compiled Repetier-Firmware with EEPROM-support, you can see and change the k value withour recomplie using M205 and M206 or you use Repetier-Host, which has an editor for the EEPROM values and is needed for the test case, anyway.
+
+Will you get a perfect print with the best k-value? No you won't. If you take your caliper micrometer you will see the wall thickness change at different places. There seems to be a time shift, too, so the defects can only be reduced not removed. Try to balance the error on the accelerating and decelarting side, otherwise you end with a good acceleration and an even worse decelartion. In combination with the path planning, prints will look nonetheless good, because with your best settings the errors are not that great as in our test case. 
