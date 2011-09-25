@@ -113,10 +113,37 @@ A waiting head is initalized with a speed of 50% MAX_JERK. We can't beat physics
 
 ## Jerk constrain
 
+For two consecutive moves with a direction change, the problem is similar to the inital speed problem. If we keep a constant speed and change direction, the direction of the speed vector makes a sudden change. This is shown in the next picture.
+
 ![Jerk](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/jerk.png)
 
+Look at the red jerk vector, presenting the speed difference. Within this documentation, we call this vector jerk, also it is not the real jerk from physical definitions. The same thing as with the inital speed happens. A shock results in sudden accelerations in the new direction or the motors fail, if `MAX_JERK` is set to high.
+
+What the firmware does is quite simple. For every corner, it computes the maximum allowed jerk vector and compares it with the jerk, we would have, if we keep our speed. If the jerk is to high, like in example 1, the speed for the corner is reduced to the maximum possible speed. 
 
 ## Acceleration
+
+We want to print fast. We already know, the inital speed is limited to something like 10 - 20 mm/s. Of course we want 100 mm/s and more. We need to accelerate from our inital speed to the desired speed. For safety reasons, we also need to decelerate to inital speed at the end of your print move. That said, what are our limits?
+
+### Needed force
+
+For the maximum acceleration, we use the following equation:
+
+a = F/m
+
+with
+
+a = Acceleration/Deceleration
+F = Motor force - friction forces
+m = moved mass (printer head, print bed)
+
+Lets take some numbers. Our stepper has 49Ncm holding torque. Lower voltage, rotation and substepping reduce this to, lets say 25Ncm (just a guess). For the mass we take 2kg. The motor has a 8 tooth pulley.
+
+r<sub>pulley</sub> = 8*5mm/(2*3.1415) = 6.37 mm<br/>
+F = 250 Nmm / 6.37 mm = 39.2 N<br/>
+a = 39.2 N/2 kg = 19.6 m/s² = 19600 mm/s²
+
+### Print quality
 
 ## Path planning
 
