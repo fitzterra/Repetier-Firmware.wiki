@@ -178,9 +178,14 @@ The number of steps needed for pressure are proportional to v². That known, wha
 * Use pressure control for the extruder (see further down).
 * Reduce acceleration, leaving more time to accomodate to the new speed and distibute the error over a larger zone.
 * Reduce final speed. If we go from 10 to 80mm/s we need to increase the pressure with factor 64. Going from 20 to 60 mm just increases the pressure by a factor of 9.
+* Add path planning.
 
 ## Path planning
 
+Acceleration is evil to our quality but necessary. So, what can we do? We need to avoid acceleration where possible and minimize it to a minimum where necessary. For this we need a path planning algorithm. The result is shown in the picture below.
+
 ![Path planning](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/path_planning.png)
+
+So how does it work? If a new move is send, the firmware makes no assumtions on prior or future moves. Therefore the movement is constrained at the beginning and the end by the inital speed. Between these points, it will try to accelerate to the requested feedrate. If the move is long enough (>2 * acceleration distance) the target feedrate is reached, otherwise we get triangular speed share with a maximum between start and commanded feedrate.
 
 ## Extruder pressure control
