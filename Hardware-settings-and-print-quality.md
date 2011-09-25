@@ -97,7 +97,21 @@ You can see, the timing for the driving axis es perfect. The driven axis is only
 
 Since there are no negative side effects, disabling is not encouraged.
 
-## Start speed
+## Initial speed
+
+Can we start a move with some inital speed? Physics says v = a * t, with a = acceleration and t = acceleration time. So no, we can't. But we do it anyway. In your configuration, you see a definition
+
+`#define MAX_JERK 40.0`
+
+A waiting head is initalized with a speed of 50% MAX_JERK. We can't beat physics, but the timing belt and printer constructions is flexible to some extend. What happens is, that the abrupt move causes a shock and a sudden acceleration. The maximum inital speed is limited by the torque of the motor. If the shock is to harsh, your stepper will make some screaming sounds and stay at its place. For best results, we need a high inital speed. It increases print quality (for explanation see acceleration) and reduces print time. Problems with too high inital speeds are:
+
+* Lost steps.
+* Timing belt may skip over your pulley tooth (=> put more tension on the belt).
+* Pulley may rotate against your stepper axis (=> better fix your pulley).
+* Increased shaking of your printer.
+
+
+## Jerk constrain
 
 ![Jerk](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/jerk.png)
 
