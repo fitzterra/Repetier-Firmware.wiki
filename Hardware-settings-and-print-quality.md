@@ -21,38 +21,38 @@ The basic concept is very simple. We take some plastic filament, warm it up unti
 
 The extruder has two parts. The filament driver and the hot end. The driver pushes the filament into the hot end, which creates a pressure
 
-p = E * L_diff / L_ext
+p = E * L<sub>diff</sub> / L<sub>ext</sub>
 
 with
 
 p = created preesure<br/>
 E = E-modulo of the filament<br/>
-L_diff = Length of fileament pushed in - equivalent length printed<br/>
-L_ext = distance between filament driver and hot end melting zone.
+L<sub>diff</sub> = Length of fileament pushed in - equivalent length printed<br/>
+L<sub>ext</sub> = distance between filament driver and hot end melting zone.
 
 The hot end melts the filament and uses the pressure to push it out with the "desired" speed. A simple approximation of the math behind this is Bernoulli's principle:
 
-v_t^2/2+p_t/rho+g*z_t=v_b^2/2+p_b/rho+g*z_b+zeta*v_t^2/2
+v<sub>t</sub>²/2 + p<sub>t</sub>/rho + g*z<sub>t</sub> = v<sub>b</sub>²/2 + p<sub>b</sub>/rho + g*z<sub>b</sub> + zeta*v<sub>t</sub>²/2
 
 with
 
-v_t = Filament speed at the top of the melting zone.<br/>
-p_t = Pressure at the top = p from filament + air pressure.<br/>
+v<sub>t</sub> = Filament speed at the top of the melting zone.<br/>
+p<sub>t</sub> = Pressure at the top = p from filament + air pressure.<br/>
 rho = Density of the filament.<br/>
 g = Gravity.<br/>
-z_t = Height of the top of the melting zone.<br/>
-v_b = Speed, the filament leaves the nozzle.<br/>
-p_b = Pressure at the bottom = air pressure.<br/>
-z_b = Height of the bottom.<br/>
+z<sub>t</sub> = Height of the top of the melting zone.<br/>
+v<sub>b</sub> = Speed, the filament leaves the nozzle.<br/>
+p<sub>b</sub> = Pressure at the bottom = air pressure.<br/>
+z<sub>b</sub> = Height of the bottom.<br/>
 zeta = Friction constant.<br/>
 
-The term g * (z_t - z_b) can be omitted for most considerations. I call it the ooze term, because it numbers the gravity on the melted filament, which causes oozing. The simplified version can be reordered, so that we get
+The term g * (z<sub>t</sub> - z<sub>b</sub>) can be omitted for most considerations. I call it the ooze term, because it numbers the gravity on the melted filament, which causes oozing. The simplified version can be reordered, so that we get
 
-v_b = sqrt(v_t^2 * (1-zeta) + 2 * (p_t-p_b)/rho)
+v<sub>b</sub> = sqrt(v<sub>t</sub>² * (1-zeta) + 2 * (p<sub>t</sub>-p<sub>b</sub>)/rho)
 
-Furthermore, we can remove p_b and the ait pressure part of p_t:
+Furthermore, we can remove p<sub>b</sub> and the air pressure part of p<sub>t</sub>:
 
-v_b = sqrt(v_t^2 * (1 - zeta) + 2 * p / rho)
+v<sub>b</sub> = sqrt(v<sub>t</sub>² * (1 - zeta) + 2 * p / rho)
 
 We see, that the output speed depends on the input speed and on the pressure. As we will see later, the pressure term is the real problem. If we change speed, we need to adjust the pressure, too. 
 
@@ -81,7 +81,7 @@ A sample code:
 
 The standard method, is to tell your G-Code generator to reatract the filament a few (2-3) millimeter for traveling moves and to push it back just before the next print move. If you have a filament driver with backslash, don't forget to tell that, too.
 
-A second method is to use the advance method (Matthew Roberts, see) described later in "Extruder pressure control". This method will update the extruder steps to create the needed pressure.
+A second method is to use the advance method ([Matthew Roberts](http://reprap.org/pipermail/reprap-dev/2011-May/003323.html)) described later in "Extruder pressure control". This method will update the extruder steps to create the needed pressure.
 
 ## Trajectory smoothing
 
@@ -180,6 +180,12 @@ The number of steps needed for pressure are proportional to v². That known, wha
 * Reduce final speed. If we go from 10 to 80mm/s we need to increase the pressure with factor 64. Going from 20 to 60 mm just increases the pressure by a factor of 9.
 * Add path planning.
 
+Because the quality is only affected during print moves, you can different acceleration for print and travel moves.
+
+`#define MAX_ACCELERATION_UNITS_PER_SQ_SECOND {1000,1000,50,1000}`<br/> 
+`#define MAX_TRAVEL_ACCELERATION_UNITS_PER_SQ_SECOND {1000,1000,50,1000}`
+
+
 ## Path planning
 
 Acceleration is evil to our quality but necessary. So, what can we do? We need to avoid acceleration where possible and minimize it to a minimum where necessary. For this we need a path planning algorithm. The result is shown in the picture below.
@@ -203,3 +209,35 @@ Path planning has the following side effects:
 No negative effects are known, so it is always turned on.
 
 ## Extruder pressure control
+
+In a post (see [here](http://reprap.org/pipermail/reprap-dev/2011-May/003323.html)) Matthew Roberts proposes to add additional steps to the extrude, to fix the changing pressure problem. This method is called the advance method, because it computes, how many staps the extruder hast to take in advance, to create the needed pressure.
+
+From the extruder section, we already that
+
+v<sub>b</sub> = sqrt(v<sub>t</sub>² * (1 - zeta) + 2 * p / rho)
+
+and
+
+p = E * L<sub>diff</sub> / L<sub>ext</sub> = E * advance / (L<sub>ext</sub> * extruderStepsPerMM)
+
+Combining both we get: 
+
+advance = (v<sub>b</sub>² - v<sub>t</sub>² * (1 - zeta)) * (L<sub>ext</sub> * extruderStepsPerMM * rho) /(2*E)
+
+v<sub>b</sub> can be expressed as
+
+v<sub>b</sub> = v<sub>t</sub>*a<sub>t</sub>/a<sub>b</sub>
+
+with a<sub>t</sub> = filament cross section and a<sub>b</sub> nozzle cross section. This gives the final formula
+
+advance = v<sub>t</sub>² * (a_t^2/(2*a_b^2) -1 + zeta) * (L<sub>ext</sub> * extruderStepsPerMM * rho) /(2*E) = k * v<sub>t</sub>²
+
+The factor k is exactly the value you set in your extruder definition with
+
+`#define EXT0_ADVANCE_K 0.0f`
+
+It is disabled by default. Every extruder needs other values, because it is influenced by too many factors.
+
+Note: Other firmwares may have another definition for k, because they pushed some values outside. I liked this, because it gave me reasonable large k value. For a 3mm filament and a 0.5mm nozzle, k is between 40-70. 
+
+To calibrate your k-value use the test case described in the acceleration section. Make L1 = 20mm and L2=60mm. Set the low speed to jerk/2 and the fast speed to your target printing speed like 60 mm/s or 80 mm/s. 
