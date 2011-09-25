@@ -89,9 +89,18 @@ Before I start on speed and acceleration, you should understand, how the firmwar
 
 ![Bresenham algorithm](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/bresenham.png)
 
+In the picture, you see a black grid. Each of these lines are multiple of the stepper resolution and possible positions. The blue line is the ideal move, we want your head to take. The algorithm takes the direction with the most steps needed as driving axis. Then for each position on this line, the optimal position of the three depending axis are computed and taken. This will result in the best approximation for this resolution.
+
+You can see, the timing for the driving axis es perfect. The driven axis is only updated at the primary axis updates, resulting in some imperfections. To reduce this jittering, the Repetier-Firmware takes half steps in the primary direction, if the speed is not too high (until 8000 Hz steprate for 16MHz CPU). That way, the driven axis are updated earlier, reducing the jittering. In the example above, the green dots show earlier updates. Depending on the angle, there max be more or less. You can disable this by setting
+
+`#define MAX_HALFSTEP_INTERVAL 16000000`
+
+Since there are no negative side effects, disabling is not encouraged.
+
 ## Start speed
 
 ![Jerk](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/jerk.png)
+
 
 ## Acceleration
 
