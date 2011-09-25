@@ -186,6 +186,20 @@ Acceleration is evil to our quality but necessary. So, what can we do? We need t
 
 ![Path planning](https://github.com/repetier/Repetier-Firmware/raw/master/doc/images/path_planning.png)
 
-So how does it work? If a new move is send, the firmware makes no assumtions on prior or future moves. Therefore the movement is constrained at the beginning and the end by the inital speed. Between these points, it will try to accelerate to the requested feedrate. If the move is long enough (>2 * acceleration distance) the target feedrate is reached, otherwise we get triangular speed share with a maximum between start and commanded feedrate.
+So how does it work? If a new move is send, the firmware makes no assumtions on prior or future moves. Therefore the movement is constrained at the beginning and the end by the inital speed. Between these points, it will try to accelerate to the requested feedrate. If the move is long enough (>2 * acceleration distance) the target feedrate is reached, otherwise we get triangular speed share with a maximum between start and commanded feedrate. These precomputed moves are stored in a buffer.
+
+For every new move stored, the path planning algorithm is called. It from right to left until it reaches a corner, where the maximum allowable speed is already reached, except the last two blocks. The last block is the one we currently print, no changes are allowed in that block. The second last may be needed any time, so it is also skipped for safety. With a buffer length of at least 16 moves, this is no real limitation for a real print. For every corner it checks the following:
+
+1. What is the maximum speed if the previous move accelerates until the corner and what is the maximum speed if we can decelerate the complete move. The lower value is taken for furter considerations.
+2. Is the speed higher than any of the target feedrates, reduce speed to lowest target feedrate.
+3. Is the jerk higher than allowed? If yes, reduce speed, so maximum allowed jerk is reached.
+
+If the speed is limited to maximum jerk or reaches the full feedrate, the corner is marked as fixed and the update is finished. All moves to the left are already optimized to the maximum possible speed.
+
+Path planning has the following side effects:
+* Reduces print time.
+* Reduces acceleration to minimum, which reduces wrong filament extrusion amount.
+
+No negative effects are known, so it is always turned on.
 
 ## Extruder pressure control
