@@ -81,6 +81,8 @@ A sample code:
 
 The standard method, is to tell your G-Code generator to reatract the filament a few (2-3) millimeter for traveling moves and to push it back just before the next print move. If you have a filament driver with backslash, don't forget to tell that, too.
 
+Since version 0.35, the firmware has its own ooze reduction system. See [[Ooze Preventions System]].
+
 A second method is to use the advance method ([Matthew Roberts](http://reprap.org/pipermail/reprap-dev/2011-May/003323.html)) described later in "Extruder pressure control". This method will update the extruder steps to create the needed pressure.
 
 ## Trajectory smoothing
@@ -240,7 +242,7 @@ It is disabled by default. Every extruder needs other values, because it is infl
 
 Note: Other firmwares may have another definition for k, because they pushed some values outside. I liked this, because it gave me reasonable large k value. For a 3mm filament and a 0.5mm nozzle, k is between 40-70. 
 
-To calibrate your k-value use the test case described in the acceleration section. Make L1 = 20mm and L2=60mm. Set the low speed to jerk/2 and the fast speed to your target printing speed like 60 mm/s or 80 mm/s. Start with a low k-value like 10 for the first print. Before your print, send a manual M230 command. This will show the maximum advance step used until now and reset this to 0. After the test print, call it again. Now, you know how much advance steps are needed for your final feedrate. If you think, you need to double the number, just double your k factor.
+To calibrate your k-value use the test case described in the acceleration section. Make L1 = 20mm and L2=60mm. Set the low speed to jerk/2 and the fast speed to your target printing speed like 60 mm/s or 80 mm/s. Start with a low k-value like 10 for the first print. Before your print, send a manual M232 command. This will show the maximum advance step used until now and reset this to 0. After the test print, call it again. Now, you know how much advance steps are needed for your final feedrate. If you think, you need to double the number, just double your k factor.
 
 Hint: If you have compiled Repetier-Firmware with EEPROM-support, you can see and change the k value withour recomplie using M205 and M206 or you use Repetier-Host, which has an editor for the EEPROM values and is needed for the test case, anyway.
 
