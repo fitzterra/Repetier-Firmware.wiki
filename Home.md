@@ -5,7 +5,7 @@
 Repetier-Firmware is a firmware for RepRap like 3d-printer powered with
 an arduino compatible controller.
 This firmware is a nearly complete rewrite of the sprinter firmware
-by kliment (https://github.com/kliment/Sprinter)
+by kliment 
 which based on Tonokip RepRap firmware rewrite based off of Hydra-mmm firmware.
 While I changed nearly all parts, I kept the sprinter logic as far intact as
 possible. As a result, all boards with at least 32kB RAM working with Sprinter
@@ -19,6 +19,7 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 
 * RAMP acceleration support.
 * Path planning for higher print speeds.
+* [[Ooze Preventions System]]
 * Trajectory smoothing for smoother lines.
 * Nozzle pressure control for improved print quality with RAMPS.
 * Fast - 16000 Hz stepper frequency is possible with a 16 MHz AVR. 
@@ -40,10 +41,36 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 * Dry run : Execute yout GCode without using the extruder. This way you can
   test for non-extruder related failures without actually printing.
 
+## How to start
+
+Read the [[installation]] page, for informations about the installation process.
+
+Also read [[Hardware settings and print quality]] for more information about the stuff behind the scenes. This will help you, to understand your printer and some configuration settings. Also check [[Ooze Preventions System]] for infos on better ooze control, then your slicing software can give you.
+
+Still open questions or problems? Read [[Troubleshooting]]
+
+## References
+
+- [[G-Codes]] : The implemented codes
+- [[Repetier protocol]] : The alternative binary protocol
+
+## Recommended software
+
+### Host software
+
+Windows user should use [Repetier-Host](https://github.com/repetier/Repetier-Host/wiki). It supports all features of this firmware, including binary data transfer, EEPROM settings and temperature monitor.
+
+Other host software like Repsnapper and pronterface will work, too. Some unique features are not controllable (temperature monitor) or need manual commands not found in the host interface.
+
+### Slicing software
+
+The recommended slicing software is [Skeinforge](http://fabmetheus.crsndoo.com/). You may also give [SFACT](https://github.com/ahmetcemturan/SFACT) a try.
 
 ## Project status
 
 There are no known errors in the finished parts. Tested hardware:
-- GEN6 controller with Mendel-Parts default Mendel/Adrian extruder
 
-Please feel free to insert your working combination. Combinations not listed are likely to work, too. It's only, no one reported this!
+- GEN6 controller with Mendel-Parts default Mendel/Adrian extruder.
+- GEN6 controller with Pruse and Wade extruder.
+
+Please feel free to send me your working combination. Combinations not listed are likely to work, too. It's only, no one reported this!
