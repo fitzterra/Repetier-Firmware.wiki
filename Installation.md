@@ -27,7 +27,7 @@ used any more and new parameter were added. Check the settings before using
 the new version. Watch out for new values, tellung you they are 0 - they are 
 probably not. Illegal numbers are returned as 0, too.
 
-## Common pitfall
+## Common pitfalls
 
 ### Changes in configuration.h have no effect
 
@@ -48,8 +48,8 @@ Hint: Repetier-Host users have a window for changing the EEPROM values.
 Check, you have insalled the faster communication files, as described above.
 
 For some unknown reasons, some baud rates fail, while faster or slower rates work without problems. Try changing them.
-
 If you are not using Repetier-Host you can set the following:
+
 `//#define ACK_WITH_LINENUMBER`<br/>
 `//#define WAITING_IDENTIFIER "wait"`
 
