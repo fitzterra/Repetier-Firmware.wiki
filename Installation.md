@@ -26,3 +26,51 @@ Version 0.32 and 0.35 changed the EEPROM usage, because some parameter aren't
 used any more and new parameter were added. Check the settings before using
 the new version. Watch out for new values, tellung you they are 0 - they are 
 probably not. Illegal numbers are returned as 0, too.
+
+## Common pitfall
+
+### Changes in configuration.h have no effect
+
+Often you want to tweak some firmware settings like steps per mm, acceleration, etc. The normal way is to change the
+values in configuration.h, compile and upload. To remedy this time consuming task, the Repetier-Firmware can store
+the most important parameter in the controler EEPROM, which take precedence if enabled. So if your changes have no
+effect, you may have enabled EEPROM. Search for
+ 
+`#define EEPROM_MODE 1`
+
+and check the value. If it is set to 0, EEPROM is disabled. If you set it to a different value, the EEPROM gets
+overwritten with the current values of configuration.h
+
+Hint: Repetier-Host users have a window for changing the EEPROM values.
+
+### Communication problems
+
+Check, you have insalled the faster communication files, as described above.
+
+For some unknown reasons, some baud rates fail, while faster or slower rates work without problems. Try changing them.
+
+If you are not using Repetier-Host you can set the following:
+`//#define ACK_WITH_LINENUMBER`<br/>
+`//#define WAITING_IDENTIFIER "wait"`
+
+### I'm using Pronterface as host / not Repetier-Host
+
+Some settings are optimized for Repetier-Host and have no meaning for other hosts or may confuse them. 
+If you are using an other host, you should check that the following defines are commented out.
+
+`//#define ACK_WITH_LINENUMBER`<br/>
+`//#define WAITING_IDENTIFIER "wait"`<br/>
+`//#define SD_EXTENDED_DIR`
+
+### Extruder and heated bed with thermistor
+
+The firmware uses it's own interrupt based methods for polling the analog values from the thermistors. This method
+has an array with pins to poll, where you need to enter the arduino pin numbers and set the correct pin count. For this case, it will look like:
+
+`#define NUM_ANALOG_SENSORS 1`<br/>
+`#define  ANALOG_INPUT_CHANNELS {TEMP_0_PIN,TEMP_1_PIN}`
+
+The extruder and heated bed refernce the index in above array, like:
+
+`#define EXT0_TEMPSENSOR_PIN 0`<br/>
+`#define HEATED_BED_SENSOR_PIN 1`
