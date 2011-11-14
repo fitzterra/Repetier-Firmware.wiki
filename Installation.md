@@ -74,3 +74,12 @@ The extruder and heated bed refernce the index in above array, like:
 
 `#define EXT0_TEMPSENSOR_PIN 0`<br/>
 `#define HEATED_BED_SENSOR_PIN 1`
+
+### Extruder does not extrude
+
+The firmware has a saftey parameter to protect the extruder from extruding unmolten filament. If the
+temperature is below
+
+`#define MIN_EXTRUDER_TEMP 160` 
+
+the extruder will not work. If you want to do some testing without filament, set this to 0.
