@@ -47,7 +47,6 @@ For a better controlled temperature, the firmware uses a PID controller. This re
 PID control is only implemented for extruder. For a better overview, lets have a look at the parameter used:
 
 `/** \brief The maximum value, I-gain can contribute to the output.`<br/> 
-`<br/>
 `A good value is slightly higher then the output needed for your temperature.`<br/>
 `Values for startes:`<br/>
 `130 => PLA for temperatures from 170-180°C`<br/>
@@ -83,3 +82,20 @@ PID control is only implemented for extruder. For a better overview, lets have a
 `*/`<br/>
 `#define SCALE_PID_TO_MAX 0`<br/>
 
+I know, quite a number of factors, but don't worry. It's not that complicated if you understand, what the parameter are used for.
+
+The first one you should look at is PID_MAX. It's the maximum PWM setting for your output. Normally, the heating resistor is selected, that a maximum value of 255 is allowed, meaning the full voltage (normally 12V) is send to the resistor. The lost energy at the resistor is U<sup>2</sup>/R. If you increase your voltage above the designed voltage, you may blow it with full settings. Reduce it in this case.
+
+At the start, the controller behaves like the Bang-Bang controller, except that it uses PID_MAX instead of full power. Only if the current temperature is in a range of +/-10°C from the target temperature the real PID control starts. For the output, three terms P, I and D are computed and added to get the output value. The result is clipped to the range 0..PID_MAX
+
+**P-Term**
+
+The P-Term adds a value proportional to the temperature error.
+
+P = (T<sub>Target</sub>-T<sub>Current</sub>)*P_GAIN*0.01
+
+The closer the target temperature is reached, the lower the term gets. It will always oscillate around a value some degrees below the target temperature if left alone.
+
+**I-Term**
+
+The I-Term is the most important one.  
