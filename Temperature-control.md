@@ -23,4 +23,63 @@ For a better understanding, lets have a look at one of these tables:
 
 For those with little C experiance: The define must be in one line, which isn't very readable. So to break it into different lines, append a backslash at the end of the line, to indicate that the line continues in the following line.
 
+What you see is the lookup table for an EPCOS G550 thermistor. The table consists of two columns. The first is the voltage reading and the second is the temperature. In the table, you see that the readings are multiplied with 4 and the temperatures with 8. I've taken this format, because most firmwares use a reading range from 0-1023 and full integer values for temperatures. Repetier-Firmware uses a higher resolution for input and temperature and these factors convert old tables you may have into the needed value range for Repetier-Firmware. If you don't have a matching table, you have to compute one.
+
+Looking into the datasheet gives characteristic curve 8404 for this thermistor. A look into the table shows temperatures and a factor R<sub>T</sub>/R<sub>25</sub>. Knowing R<sub>25</sub> is 100K, we can compute the resistance for every temperature. Lets look at 100°C. We get a factor 0.063688, so R<sub>100</sub> = 100000*0.063688 = 6368.8. In this example I take R1 not present and R2 = 4,7K.
+U100 = 4093*6368.8/(6368.8+4700) = 2355 = 4*588.76
+
+Compute the values and enter them into one of the user definable thermistor lookup tables in Configuration.h. The order matters - start with the highest temperature. You can leave the first value for safety.
+
 ## Controlling temperature
+
+Knowing the temperature, we can start controlling the heater. The firmware currently supports two methods.
+
+### Bang-Bang control
+
+This is the method used for a heated bed and for the extruder, if you set heat manager to 0. The principle is very simple. If the measured temperature is below the target temperature, the heater is set at full power. If the temperature rises above the target temperature, the heater is turned off.
+
+Pros: Simple
+Cons: Temperature oscillates around the target temperature. For the heated bed, this is no real problem. If you are using PLA this is no big issue. With ABS you may want a more precise control.
+
+### PID control
+
+For a better controlled temperature, the firmware uses a PID controller. This requires an output with PWM using a unused timer. Currently only RAMPS 1.0 doesn't have a free timer for PID control.
+PID control is only implemented for extruder. For a better overview, lets have a look at the parameter used:
+
+`/** \brief The maximum value, I-gain can contribute to the output.`<br/> 
+`<br/>
+`A good value is slightly higher then the output needed for your temperature.`<br/>
+`Values for startes:`<br/>
+`130 => PLA for temperatures from 170-180°C`<br/>
+`180 => ABS for temperatures around 240°C`<br/>
+
+`The precice values may differ for different nozzle/resistor combination. `<br/>
+`*/`<br/>
+`#define EXT0_PID_INTEGRAL_DRIVE_MAX 130`<br/>
+`/** \brief lower value for integral part`<br/>
+
+`The I state should converge to the exact heater output needed for the target temperature.`<br/>
+`To prevent a long deviation from the target zone, this value limits the lower value.`<br/>
+`A good start is 30 lower then the optimal value. You need to leave room for cooling.`<br/>
+`*/`<br/>
+`#define EXT0_PID_INTEGRAL_DRIVE_MIN 50`<br/>
+`/** P-gain in 0,01 units */`<br/>
+`#define EXT0_PID_PGAIN   500`<br/>
+`/** I-gain in 0,001 units `<br/>
+
+`WATCH OUT: This value was in 0,01 units in earlier versions!`<br/>
+`*/`<br/>
+`#define EXT0_PID_IGAIN   1`<br/>
+`/** Dgain in 0,01 units. */`<br/>
+`#define EXT0_PID_DGAIN 3000`<br/>
+`// maximum time the heater is can be switched on. Max = 255`<br/>
+`#define EXT0_PID_MAX 255`<br/>
+`/** \brief Set PID scaling `<br/>
+
+`PID values assume a usable range from 0-255. This can be further limited to EXT0_PID_MAX by to methods.`<br/>
+`Set the value to 0: Normal computation, just clip output to EXT0_PID_MAX if computed value is too high.`<br/>
+`Set value to 1: Scale PID by EXT0_PID_MAX/256 and then clip to EXT0_PID_MAX.`<br/>
+`If your EXT0_PID_MAX is low, you should prefer the second method.`<br/>
+`*/`<br/>
+`#define SCALE_PID_TO_MAX 0`<br/>
+
