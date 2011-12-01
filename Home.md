@@ -22,7 +22,7 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 * [[Ooze Preventions System]]
 * Trajectory smoothing for smoother lines.
 * Nozzle pressure control for improved print quality with RAMPS.
-* Fast - 16000 Hz stepper frequency is possible with a 16 MHz AVR. 
+* Fast - 30000 Hz stepper frequency is possible with a 16 MHz AVR. 
 * Multiple extruder supported (experimental).
 * Standard ASCII and improved binary (Repetier protocol) communication.
 * Autodetect the command protocol, so it will work with any host software.
@@ -35,9 +35,10 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 * Interrupt based sending buffer (Arduino library normally waits for the
   recipient to receive written data)
 * Small RAM memory print, resulting in large caches.
-* Supports SD-cards (experimental, don't have a card to test it)
+* Supports SD-cards
 * mm and inches can be used for G0/G1
 * Works with Skeinforge 41, all unknown commands are ignored.
+* Works with [Slic3r](http://www.slic3r.org).
 * Dry run : Execute yout GCode without using the extruder. This way you can
   test for non-extruder related failures without actually printing.
 
@@ -45,7 +46,11 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 
 Read the [[installation]] page, for informations about the installation process.
 
-Also read [[Hardware settings and print quality]] for more information about the stuff behind the scenes. This will help you, to understand your printer and some configuration settings. Also check [[Ooze Preventions System]] for infos on better ooze control, then your slicing software can give you.
+Read also [[Temperature control]] for a better understanding of the temperature settings.
+
+[[Hardware settings and print quality]] gives for more information about the stuff behind the scenes. This will help you, to understand your printer and some configuration settings. 
+
+[[Ooze Preventions System]] informs about an alternative ooze control.
 
 Still open questions or problems? Read [[Troubleshooting]]
 
