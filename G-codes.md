@@ -20,6 +20,7 @@ RepRap M Codes
 - M106 S[Speed 0..255] - Fan on
 - M107 - Fan off
 - M109 - Wait for extruder current temp to reach target temp.
+- M112 - Emergency stop.
 - M114 - Display current position
 
 Custom M Codes
