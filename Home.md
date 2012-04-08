@@ -8,8 +8,8 @@ This firmware is a nearly complete rewrite of the sprinter firmware
 by kliment 
 which based on Tonokip RepRap firmware rewrite based off of Hydra-mmm firmware.
 While I changed nearly all parts, I kept the sprinter logic as far intact as
-possible. As a result, all boards with at least 32kB RAM working with Sprinter
-should work with this firmware. This includes Saguino/GEN 6/Mega/RAMPS Boards.
+possible. As a result, all boards with at least 64kB RAM working with Sprinter
+should work with this firmware. This includes Sanguino/GEN 6/Gen 7/Mega/RAMPS/ Teensylu/Printrboard Boards.
 
 ## Licence
 
@@ -19,10 +19,13 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 
 * RAMP acceleration support.
 * Path planning for higher print speeds.
+* Advanced LCD menu system.
+* Stand alone printing with menu system and sd card.
+* User defined actions for all connected keys.
 * [[Ooze Preventions System]]
 * Trajectory smoothing for smoother lines.
 * Nozzle pressure control for improved print quality with RAMPS.
-* Fast - 30000 Hz stepper frequency is possible with a 16 MHz AVR. 
+* Fast - 16000 Hz stepper frequency and more is possible with a 16 MHz AVR. 
 * Multiple extruder supported (experimental).
 * Standard ASCII and improved binary (Repetier protocol) communication.
 * Autodetect the command protocol, so it will work with any host software.
@@ -45,6 +48,8 @@ The project is licenced under the GPL V3. A copy is attached in the repository.
 ## How to start
 
 Read the [[installation]] page, for informations about the installation process.
+
+In [[User Interface]] you find more informations about connecting LCD/keys/buzzer to your board and how to configure them.
 
 Read also [[Temperature control]] for a better understanding of the temperature settings.
 
