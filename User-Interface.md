@@ -213,6 +213,165 @@ UI_ACTION_MENU_POSITIONS : Show positions menu
 
 ### Display
 
+
+First you need to define, how your LCD is connected:
+
+`#define UI_DISPLAY_TYPE 1`
+
+Possible values:
+0 = No display  
+1 = LCD Display with 4 bit data bus  
+2 = LCD Display with 8 bit data bus (is mapped to 1) 
+3 = LCD Display with I2C connection, 4 bit mode  
+
+Then you can define the second line of the greeting message.
+
+`#define UI_VERSION_STRING2 "Orig. Mendel"`
+
+Now define the number of columns (16, 20 or 24) and number of rows (2 or 4)
+
+`#define UI_COLS 16
+#define UI_ROWS 4`
+
+Now comes the hard part. You need to identify the pins used to control the display and set them accordingly. The first definition block is for a display connected over I2C. Here you need to set the mask value, not the pin number. That's why you see _BV(3) for pin 3 (if you start counting at 0). In addition you need to set the PCF8574 address.
+
+If you use a direct connection you could set the RW pin to -1. If you do this, the firmware will wait UI_DELAYPERCHAR microseconds after each byte send. The faster method is to have a RW pin, so the firmware can ask the display if it is ready for the next command.
+
+`\#if UI_DISPLAY_TYPE==3 // I2C Pin configuration
+\#define UI_DISPLAY_RS_PIN _BV(4)
+\#define UI_DISPLAY_RW_PIN _BV(5)
+\#define UI_DISPLAY_ENABLE_PIN _BV(6)
+\#define UI_DISPLAY_D0_PIN _BV(0)
+\#define UI_DISPLAY_D1_PIN _BV(1)
+\#define UI_DISPLAY_D2_PIN _BV(2)
+\#define UI_DISPLAY_D3_PIN _BV(3)
+\#define UI_DISPLAY_D4_PIN _BV(0)
+\#define UI_DISPLAY_D5_PIN _BV(1)
+\#define UI_DISPLAY_D6_PIN _BV(2)
+\#define UI_DISPLAY_D7_PIN _BV(3)
+// 0x40 till 0x4e for PCF8574
+\#define UI_DISPLAY_I2C_ADDRESS 0x4e
+\#else // Direct display connections
+\#define UI_DISPLAY_RS_PIN 16
+\#define UI_DISPLAY_RW_PIN 17
+\#define UI_DISPLAY_ENABLE_PIN 31
+\#define UI_DISPLAY_D0_PIN 23
+\#define UI_DISPLAY_D1_PIN 29
+\#define UI_DISPLAY_D2_PIN 25
+\#define UI_DISPLAY_D3_PIN 27
+\#define UI_DISPLAY_D4_PIN 23
+\#define UI_DISPLAY_D5_PIN 29
+\#define UI_DISPLAY_D6_PIN 25
+\#define UI_DISPLAY_D7_PIN 27
+\#define UI_DELAYPERCHAR 320
+\#endif`
+
 ### Keys
 
+The firmware gives you complete freedom over the number and functions of your keys. The price you pay is, you have to write the key polling code yourself. Don't worry, the firmware has predefined macros for the most common types of keys. You have to put the code into the matching 4 functions used by the firmware. All functions are already defined in the keys section of uiconfig.h with some commented samples. But before we start with the function, you should define some key related definitions.
+
+First, tell the firmware if you have any keys at all.
+
+`/** Are some keys connected?
+0 = No keys attached - disables also menu
+1 = Some keys attached
+*/
+#define UI_HAS_KEYS 0`
+
+If you set it to 0 you can skip the rest of this section.
+
+Most keys bounce the signal when closed/opened. After a short time the signal stabilizes. There is no need to add debounce electronics, all needed is to tell the firmware how long your keys bounce. After that, you can define key repetition behaviour. The default values should give a good starting point.
+
+`/** \brief bounce time of keys in milliseconds */
+#define UI_KEY_BOUNCETIME 10
+/** \brief First time in ms until repeat of action. */
+#define UI_KEY_FIRST_REPEAT 500
+/** \brief Reduction of repeat time until next execution. */
+#define UI_KEY_REDUCE_REPEAT 50
+/** \brief Lowest repeat time. */
+#define UI_KEY_MIN_REPEAT 100`
+
+Next you define, if you will set the action of one of the keys to UI_ACTION_BACK. If you do, set the value to 0, so the back menü function at the top is removed. This way you can navigate faster through the menus. If you want the back menu entry, set it to 0 even if you have a back key.
+
+`#define UI_HAS_BACK_KEY 1`
+
+If you have keys attached over I2C, you need to uncomment the define and set the PCF8574 address.
+
+`/** Uncomment this, if you have keys connected via i2c to a PCF8574 chip. */
+//#define UI_HAS_I2C_KEYS
+
+// Under which address can the key status requested. This is the address of your PCF8574 where the keys are connected-
+#define UI_I2C_KEY_ADDRESS 0x40`
+
+Ok, now the hard part. We start with the keyboard initialization. This functions is called only once, before the key polling starts. Here we define the pins as input and enable the pull up resistor if required. I2C keys need no code here. Possible macros are listed in the uiconfig file with their description.
+
+`void ui_init_keys() {
+//  UI_KEYS_INIT_CLICKENCODER_LOW(47,45); // click encoder on pins 47 and 45. Phase is connected with gnd for signals.
+//  UI_KEYS_INIT_BUTTON_LOW(43); // push button, connects gnd to pin
+// UI_KEYS_INIT_MATRIX(32,47,45,43,41,39,37,35);
+}`
+
+The macros for the next three functions are all the same. They are only caused from different points and with different frequencies. The first function is ui_check_keys. This is called from an interrupt and should finish as fast as possible. The only thing you should add here is a directly connected encoder. All I2C key methods are strictly forbidden. They take to much time to be run inside the interrupt. You can add 1-2 directly connected push buttons here if you want.
+
+The second function is ui_check_slow_encoder, which is intended for rotary encodes connected over I2C. This is the only key macro you should add there. As you see, there is already one included, but you may need to change the type or pins or disable it, if you use I2C keys without encoder.
+
+The last function is ui_check_slow_keys. Here you add the same key macro as in ui_check_slow_encoder, if you have anything there plus all keys not defined until now. This function is called from the main thread and can be interrupted any time, so no big things happen if it takes some ticks longer.
+
+`void ui_check_keys(int &action) {
+//  UI_KEYS_CLICKENCODER_LOW_REV(47,45); // click encoder on pins 47 and 45. Phase is connected with gnd for signals.
+//  UI_KEYS_BUTTON_LOW(43,UI_ACTION_OK); // push button, connects gnd to pin
+}
+inline void ui_check_slow_encoder() {
+#ifdef UI_HAS_I2C_KEYS
+  i2c_start_wait(UI_I2C_KEY_ADDRESS+I2C_READ);
+  byte keymask = i2c_readNak(); // Read current key mask
+  i2c_stop();
+  // Add I2C click encoder tests here, all other i2c tests and a copy of the encoder test belog in ui_check_slow_keys
+  UI_KEYS_I2C_CLICKENCODER_LOW_REV(_BV(2),_BV(0)); // click encoder on pins 0 and 2. Phase is connected with gnd for signals.
+#endif
+}
+void ui_check_slow_keys(int &action) {
+#ifdef UI_HAS_I2C_KEYS
+    i2c_start_wait(UI_I2C_KEY_ADDRESS+I2C_READ);  // Read keymask from i2c for the following tests
+    byte keymask = i2c_readNak(); // Read current key mask
+    i2c_stop();
+    // Add I2C key tests here
+    UI_KEYS_I2C_CLICKENCODER_LOW_REV(_BV(2),_BV(0)); // click encoder on pins 0 and 2. Phase is connected with gnd for signals.
+    UI_KEYS_I2C_BUTTON_LOW(_BV(1),UI_ACTION_OK); // push button, connects gnd to pin  
+    UI_KEYS_I2C_BUTTON_LOW(_BV(3),UI_ACTION_BACK); // push button, connects gnd to pin  
+    UI_KEYS_I2C_BUTTON_LOW(_BV(4),UI_ACTION_MENU_QUICKSETTINGS); // push button, connects gnd to pin  
+    UI_KEYS_I2C_BUTTON_LOW(_BV(5),UI_ACTION_MENU_EXTRUDER); // push button, connects gnd to pin  
+    UI_KEYS_I2C_BUTTON_LOW(_BV(6),UI_ACTION_MENU_POSITIONS); // push button, connects gnd to pin  
+#endif
+
+ // UI_KEYS_MATRIX(32,47,45,43,41,39,37,35);
+}`
+
 ### Buzzer
+
+You find the buzzer configuration near the start of the file. The comments should be enough, to understand the configuration.
+
+`/** Select type of beeper
+0 = none
+1 = Piezo connected to pin
+2 = Piezo connected to a pin over I2C 
+*/
+\#define BEEPER_TYPE 0
+
+\#if BEEPER_TYPE==1
+\#define BEEPER_PIN 42
+\#endif
+\#if BEEPER_TYPE==2
+\#define BEEPER_ADDRESS 0x40 // I2C address of the chip with the beeper pin
+\#define BEEPER_PIN _BV(7)  // Bit value for pin 8
+\#define COMPILE_I2C_DRIVER  // We need the I2C driver as we are using i2c
+\#endif
+
+/**
+Beeper sound definitions for short beeps during key actions
+and longer beeps for important actions.
+Parameter is is delay in microseconds and the secons is the number of repetitions.
+Values must be in range 1..255
+*/
+\#define BEEPER_SHORT_SEQUENCE 1,1
+\#define BEEPER_LONG_SEQUENCE 5,5`
