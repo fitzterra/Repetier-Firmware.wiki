@@ -15,6 +15,8 @@ The IDE will open all other files in that directory, too. Select the file
 "Configuration.h" and edit the paramaters, to fit your RepRap and controller. All parameters
 are documented in the file, so no further explanation is required. If you are nor sure, read the rest of the docs. They give some deeper explaination, which may help.
 
+If you have a LCD or keys/buzzer connected, you may need to edit the uiconfig.h. You can find instructions for building and configuring the user interface here: [[User Interface]]
+
 Connect your board with your computer and switch the power on. Select the correct COM-Port under Tools->Serial Port and
 the correct board under Tools->Board. Click the "Upload" button. After a while
 your new firmware should be uploaded and ready to start. If the upload doesn't
