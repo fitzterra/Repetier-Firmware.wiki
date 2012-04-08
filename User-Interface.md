@@ -4,15 +4,25 @@ It is possible to control all operations of the printer over a serial line. But 
 
 The simplest addition is a single LCD, which shows some current data like extruder/bed temperature or z-level. If you want some methods of input, you can add keys. The minimum required is three signals. You can use a rotary encoder with push button function or three plain push buttons. The addition of a complete key matrix up to 4x4 buttons is also possible. For acoustic feedback, a piezo buzzer can be added.
 
-The current implementation supports direct connection to IO pins of your Arduino or an indirect connection over I2C to a PCF8574 chip, where the display and keys/buzzer are connected. You need one chip for the display and one for the keys and buzzer. If you have the pins, use direct connection. It is much faster and less error prone.
+The current implementation supports direct connection to IO pins of your Arduino or an indirect connection over I2C to a PCF8574 chip, where the display and keys/buzzer are connected. You need one chip for the display and one for the keys and buzzer. If you have the pins, use direct connection. It is much faster and less error prone. A rotary encoder over I2C works only with slow turns!
 
 ## Hardware connection
 
 ### Display
 
+The current firmware supports LCD display usinga HD44780 or compatible driver. This is a industrial standard that is found in nearly all alpha-numeric LCD displays. If you buy one, be careful about the voltage requirements. Some LCDs need negative voltage for contrast. If you don't know how to get negative voltages avoid them. There are plenty of displays using only positive voltages. It's best to put a 10k poti between 0 and 5V and connect the middle pin to V0. That way you can adjust the contrast any time. For the backlight a resistor is normally required. Read the specs for the required value. Some LCD have the resistor build in, so they can be powered with 5V directly. Now connect VSS, DB0, DB1, DB2, DB3 and LED- with GND and VDD with 5V. Connect RS, R/W, E, DB4, DB5, DB6 and DB7 to io pins of your Arduino or to the signal pins of your PCF8574 chip, if you are connecting the display over I2C. Then you are done! Make sure you know which pin is connected to which function for later configuration.
+
 ### Keys
 
+The easiest way is, to connected the keys via gnd to the io pin of your Arduino/PCF8574. It is always a good idea to add a 1K resistor in line, just in case the pin becomes an output to prevent a short. The internal pull-up will rise the signal to high, until a button is pushed and draws the line to ground.
+
+You can also connect the keys via 5V, but you need a pull-down resistor on the io side for a defined signal.
+
+If you have a key matrix you need up to 4 io pins for the driving rows and 1-4 pins for the receiving columns. The voltage on the rows gets changed between 0 and 5V to detect the active key. If you press 2 keys in the same column at the same time, a short will happen. To protect your cpu, you should add 1K resistors to each line. 
+
 ### Piezo Buzzer
+
+If you want acoustic feedback, you can add a piezo buzzer. Get one that draw less then 20mA current. If you connect it directly to your AVR, connect GND - Buzzer - IO pin. If you use PCF8574 you have to connect it this way: 5V - buzzer - PCF8574 pin. Piezo elements have a plus and a minus contact, don't run them the wrong way around!
 
 ## Configuration
 
@@ -375,3 +385,28 @@ You find the buzzer configuration near the start of the file. The comments shoul
     */
     #define BEEPER_SHORT_SEQUENCE 1,1
     #define BEEPER_LONG_SEQUENCE 5,5
+
+### Menu definition
+
+At the start of the file you can select the language for your menu.
+    #define UI_LANGUAGE 0
+
+0 is english and 1 is german. With some luck nice users of the firmware will contribute additional languages. To define your own language go into uilang.h At the end you will find this, where you can write your own translations:
+
+    // *************************************************************************************
+    //                             User defined language
+    //
+    // If you need a language not mentioned above, you can translate this dummy entry.
+    // If you want it added permanently to the distribution, spend it to the community under
+    // GPL V3. Only new and complete translations are put into the official distribution!
+    // *************************************************************************************
+    
+    #if UI_LANGUAGE==1000
+
+To use it, select 1000 as language.
+
+Thats all needed to get the complete menu and info pages. If you want more information pages or additional menu entries, other ordering etc. search for
+
+    /* ============ MENU definition ================
+
+and make your changes. Read the comments and look at the definitions and you should gasp, how to modify it. Be careful to update the menu entry counters to match the number of entries!
