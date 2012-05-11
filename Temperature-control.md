@@ -30,6 +30,22 @@ U100 = 4093*6368.8/(6368.8+4700) = 2355 = 4*588.76
 
 Compute the values and enter them into one of the user definable thermistor lookup tables in Configuration.h. The order matters - start with the highest temperature. You can leave the first value for safety.
 
+## comment used in configuration.h:
+
+There are many different thermistors, which can be combined with different resistors. This result
+in unpredictable number of tables. As a resolution, the user can define one table here, that can
+be used as type 5 for thermister type in extruder/heated bed definition. Make sure, the number of entries
+matches the value in NUM_TEMPS_USERTHERMISTOR0. If you span definition over multiple lines, make sure to end
+each line, except the last, with a backslash. The table format is {{adc1,temp1},{adc2,temp2}...} with
+increasing adc values. For more informations, read 
+http://hydraraptor.blogspot.com/2007/10/measuring-temperature-easy-way.html
+
+If you have a sprinter temperature table, you have to multiply the first value with 4 and the second with 8.
+This firmware works with increased precision, so the value read goes from 0 to 4095 and the temperature is 
+temperature*8.
+
+If you have a PTC thermistor instead of a NTC thermistor, keep the adc values increasing and use themistor types 50-52 instead of 5-7! 
+
 ## Controlling temperature
 
 Knowing the temperature, we can start controlling the heater. The firmware currently supports two methods.
