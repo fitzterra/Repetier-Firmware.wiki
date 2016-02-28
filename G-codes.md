@@ -22,6 +22,7 @@ RepRap M Codes
 - M109 - Wait for extruder current temp to reach target temp.
 - M112 - Emergency stop.
 - M114 - Display current position
+- M119 - Show end stop stats
 
 Custom M Codes
 
